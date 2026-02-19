@@ -1,0 +1,140 @@
+@import "tailwindcss";
+
+:root {
+  /* Living Earth Theme */
+  --background: #0f0a0a;
+  --foreground: #efece5;
+
+  /* Spiritual/Earth Palette */
+  --color-copper: #c2410c;
+  --color-copper-glow: #fdba74;
+  --color-clay: #7c2d12;
+  --color-moss: #365314;
+  --color-sage: #84cc16;
+
+  /* Sreemukhi Purple/Maroon Theme */
+  --color-deep-purple: #1a0a2e;
+  --color-maroon: #3d0a1e;
+  --color-soft-purple: #6b3fa0;
+  --color-pink-accent: #c06090;
+  --color-gray-accent: #8888aa;
+
+  --font-playfair: 'Playfair Display', serif;
+  --font-mulish: 'Mulish', sans-serif;
+}
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-copper: var(--color-copper);
+  --color-copper-glow: var(--color-copper-glow);
+  --color-clay: var(--color-clay);
+  --color-moss: var(--color-moss);
+  --color-sage: var(--color-sage);
+
+  --color-deep-purple: var(--color-deep-purple);
+  --color-maroon: var(--color-maroon);
+  --color-soft-purple: var(--color-soft-purple);
+  --color-pink-accent: var(--color-pink-accent);
+  --color-gray-accent: var(--color-gray-accent);
+
+  --font-heading: var(--font-playfair);
+  --font-body: var(--font-mulish);
+
+  --animate-blob: blob 20s infinite alternate;
+  --animate-drift: drift 25s linear infinite;
+  --animate-sway: sway 8s ease-in-out infinite;
+  --animate-pulse-warm: pulse-warm 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes blob {
+    0% {
+      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+      transform: scale(1) translate(0, 0);
+    }
+
+    33% {
+      border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%;
+      transform: scale(1.1) translate(20px, -20px);
+    }
+
+    66% {
+      border-radius: 40% 60% 30% 70% / 60% 30% 70% 40%;
+      transform: scale(0.9) translate(-20px, 20px);
+    }
+
+    100% {
+      border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+      transform: scale(1) translate(0, 0);
+    }
+  }
+
+  @keyframes drift {
+    0% {
+      transform: rotate(0deg) translate(0, 0);
+    }
+
+    100% {
+      transform: rotate(360deg) translate(20px, 20px);
+    }
+  }
+
+  @keyframes sway {
+
+    0%,
+    100% {
+      transform: rotate(-5deg);
+    }
+
+    50% {
+      transform: rotate(5deg);
+    }
+  }
+
+  @keyframes pulse-warm {
+
+    0%,
+    100% {
+      opacity: 1;
+    }
+
+    50% {
+      opacity: .5;
+    }
+  }
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-mulish), sans-serif;
+  overflow-x: hidden;
+  background-image: radial-gradient(circle at 80% 20%, #1c1917 0%, #0f0a0a 40%);
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-playfair), serif;
+}
+
+/* Custom Selection */
+::selection {
+  background-color: rgba(194, 65, 12, 0.3);
+  /* Copper Highlight */
+  color: #fff;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  background: #0f0a0a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #57534e;
+  border-radius: 4px;
+}
