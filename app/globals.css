@@ -12,12 +12,9 @@
   --color-moss: #365314;
   --color-sage: #84cc16;
 
-  /* Sreemukhi Purple/Maroon Theme */
-  --color-deep-purple: #1a0a2e;
-  --color-maroon: #3d0a1e;
+  /* Accent Palette */
   --color-soft-purple: #6b3fa0;
   --color-pink-accent: #c06090;
-  --color-gray-accent: #8888aa;
 
   --font-playfair: 'Playfair Display', serif;
   --font-mulish: 'Mulish', sans-serif;
@@ -33,11 +30,8 @@
   --color-moss: var(--color-moss);
   --color-sage: var(--color-sage);
 
-  --color-deep-purple: var(--color-deep-purple);
-  --color-maroon: var(--color-maroon);
   --color-soft-purple: var(--color-soft-purple);
   --color-pink-accent: var(--color-pink-accent);
-  --color-gray-accent: var(--color-gray-accent);
 
   --font-heading: var(--font-playfair);
   --font-body: var(--font-mulish);

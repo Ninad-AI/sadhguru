@@ -7,8 +7,6 @@ interface AuthModalProps {
     onLogin: (method: 'google' | 'guest') => void;
 }
 
-// ... imports
-
 export function AuthModal({ onClose, onLogin }: AuthModalProps) {
     return (
         <div className="fixed inset-0 z-50 flex flex-col items-center justify-center p-6">

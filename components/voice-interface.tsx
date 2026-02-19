@@ -9,7 +9,8 @@ interface VoiceInterfaceProps {
     onEndSession: () => void;
 }
 
-const DURATION_MAPPING: Record<string, number> = {
+/** Maps plan IDs to their duration in seconds */
+const PLAN_DURATION_SECONDS: Record<string, number> = {
     demo: 30,
     short: 3 * 60,
     medium: 5 * 60,
@@ -19,28 +20,34 @@ const DURATION_MAPPING: Record<string, number> = {
     full: 60 * 60,
 };
 
-export function VoiceInterface({ planDuration, onEndSession }: VoiceInterfaceProps) {
-    const [isActive, setIsActive] = useState(false);
-    const [timeLeft, setTimeLeft] = useState(DURATION_MAPPING[planDuration] || 300);
+const WAVEFORM_BAR_COUNT = 30;
 
-    // Simulated timer
+export function VoiceInterface({ planDuration, onEndSession }: VoiceInterfaceProps) {
+    const [isMicrophoneActive, setIsMicrophoneActive] = useState(false);
+    const [remainingSeconds, setRemainingSeconds] = useState(PLAN_DURATION_SECONDS[planDuration] || 300);
+
     useEffect(() => {
-        if (timeLeft > 0) {
-            const timer = setTimeout(() => setTimeLeft(timeLeft - 1), 1000);
+        if (remainingSeconds > 0) {
+            const timer = setTimeout(() => setRemainingSeconds((prev) => prev - 1), 1000);
             return () => clearTimeout(timer);
         } else {
             onEndSession();
         }
-    }, [timeLeft, onEndSession]);
+    }, [remainingSeconds, onEndSession]);
+
+    const formattedTime = `${Math.floor(remainingSeconds / 60)}:${(remainingSeconds % 60).toString().padStart(2, '0')}`;
 
     return (
         <div className="relative h-screen w-full flex flex-col items-center justify-between overflow-hidden bg-slate-950">
 
             {/* Background Horizon Glow */}
-            <div className="absolute bottom-[-20%] left-[-20%] w-[140%] h-[50vh] bg-indigo-600/20 blur-[100px] animate-breathe transition-opacity duration-1000" style={{ opacity: isActive ? 0.8 : 0.3 }} />
+            <div
+                className="absolute bottom-[-20%] left-[-20%] w-[140%] h-[50vh] bg-indigo-600/20 blur-[100px] animate-breathe transition-opacity duration-1000"
+                style={{ opacity: isMicrophoneActive ? 0.8 : 0.3 }}
+            />
             <div className="absolute bottom-[-10%] left-1/2 -translate-x-1/2 w-[60vw] h-[30vh] bg-amber-500/10 blur-[80px] animate-pulse-slow" />
 
-            {/* Top Bar - Minimal */}
+            {/* Top Bar */}
             <motion.div
                 initial={{ y: -50, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -48,59 +55,45 @@ export function VoiceInterface({ planDuration, onEndSession }: VoiceInterfacePro
             >
                 <span className="text-slate-500 text-sm tracking-widest uppercase">Connected to Essence</span>
                 <span className="text-slate-400 font-mono text-xs">
-                    Session Time: {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
+                    Session Time: {formattedTime}
                 </span>
             </motion.div>
 
-            {/* Main Visualizer Area - Empty Space for Immersion */}
+            {/* Main Visualizer Area */}
             <div className="flex-1 w-full flex items-center justify-center relative">
                 <motion.div
-                    animate={{ opacity: isActive ? 1 : 0 }}
+                    animate={{ opacity: isMicrophoneActive ? 1 : 0 }}
                     transition={{ duration: 0.5 }}
                     className="text-amber-100/50 font-light text-2xl tracking-widest"
                 >
                     Listening...
                 </motion.div>
 
-                {/* Dynamic Waveform (Horizon Lines) */}
-                <div className="absolute bottom-0 left-0 w-full h-32 flex items-end justify-center gap-1 opacity-40">
-                    {isActive && [...Array(30)].map((_, i) => (
-                        <motion.div
-                            key={i}
-                            className="w-1 bg-indigo-300/20 rounded-t-full"
-                            animate={{
-                                height: [20, Math.random() * 100 + 20, 20],
-                                opacity: [0.2, 0.6, 0.2]
-                            }}
-                            transition={{
-                                duration: 0.5 + Math.random(),
-                                repeat: Infinity,
-                                ease: "easeInOut"
-                            }}
-                        />
-                    ))}
-                </div>
+                {/* Dynamic Waveform */}
+                {isMicrophoneActive && (
+                    <WaveformVisualizer barCount={WAVEFORM_BAR_COUNT} />
+                )}
             </div>
 
-            {/* Controls - Floating Icons */}
+            {/* Controls */}
             <motion.div
                 initial={{ y: 50, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
                 className="w-full flex justify-center items-center gap-12 pb-16 z-20"
             >
                 <button
-                    onClick={() => setIsActive(!isActive)}
-                    className={`group relative text-slate-400 hover:text-white transition-colors duration-300`}
+                    onClick={() => setIsMicrophoneActive(!isMicrophoneActive)}
+                    className="group relative text-slate-400 hover:text-white transition-colors duration-300"
                 >
-                    {isActive ? <MicOff size={32} strokeWidth={1} /> : <Mic size={32} strokeWidth={1} />}
+                    {isMicrophoneActive ? <MicOff size={32} strokeWidth={1} /> : <Mic size={32} strokeWidth={1} />}
                     <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] tracking-widest uppercase opacity-0 group-hover:opacity-100 transition-opacity">
-                        {isActive ? 'Mute' : 'Speak'}
+                        {isMicrophoneActive ? 'Mute' : 'Speak'}
                     </span>
                 </button>
 
                 <button
                     onClick={onEndSession}
-                    className="group relative text-slate-600 hover:text-red-400 transition-colors duration-3000"
+                    className="group relative text-slate-600 hover:text-red-400 transition-colors duration-300"
                 >
                     <X size={32} strokeWidth={1} />
                     <span className="absolute -bottom-8 left-1/2 -translate-x-1/2 text-[10px] tracking-widest uppercase opacity-0 group-hover:opacity-100 transition-opacity">
@@ -109,6 +102,29 @@ export function VoiceInterface({ planDuration, onEndSession }: VoiceInterfacePro
                 </button>
             </motion.div>
 
+        </div>
+    );
+}
+
+// --- Waveform Visualizer subcomponent ---
+function WaveformVisualizer({ barCount }: { barCount: number }) {
+    return (
+        <div className="absolute bottom-0 left-0 w-full h-32 flex items-end justify-center gap-1 opacity-40">
+            {[...Array(barCount)].map((_, index) => (
+                <motion.div
+                    key={index}
+                    className="w-1 bg-indigo-300/20 rounded-t-full"
+                    animate={{
+                        height: [20, Math.random() * 100 + 20, 20],
+                        opacity: [0.2, 0.6, 0.2],
+                    }}
+                    transition={{
+                        duration: 0.5 + Math.random(),
+                        repeat: Infinity,
+                        ease: "easeInOut",
+                    }}
+                />
+            ))}
         </div>
     );
 }

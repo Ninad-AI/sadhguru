@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import Image from 'next/image';
 
 // --- Types ---
@@ -22,6 +22,13 @@ const DURATION_OPTIONS: DurationOption[] = [
     { id: '30min', label: '30 MIN', price: '₹599', duration: 1800 },
     { id: '60min', label: '60 MIN', price: '₹999', duration: 3600 },
 ];
+
+/** Shared glass-card inline styles for modal overlays */
+const GLASS_CARD_STYLE: React.CSSProperties = {
+    background: 'linear-gradient(160deg, rgba(60, 20, 60, 0.8) 0%, rgba(30, 10, 40, 0.9) 100%)',
+    border: '1px solid rgba(255, 255, 255, 0.08)',
+    backdropFilter: 'blur(20px)',
+};
 
 // --- Main Component ---
 export function ImmersiveExperience() {
@@ -67,8 +74,6 @@ export function ImmersiveExperience() {
 
     return (
         <section className="relative h-screen w-full overflow-hidden font-body selection:bg-soft-purple/30">
-            {/* --- Persistent Background Layer --- */}
-            {/* --- Persistent Background Layer --- */}
             {/* --- Persistent Background Layer --- */}
             <div
                 className="absolute inset-0 z-0"
@@ -164,7 +169,7 @@ function LandingView({ onStart }: { onStart: () => void }) {
                 >
                     <Image
                         src="/assets/Sadhguru.jpg"
-                        alt="Sreemukhi"
+                        alt="Sadhguru"
                         fill
                         className="object-cover object-center"
                         priority
@@ -231,11 +236,7 @@ function IdentificationView({ onContinue }: { onContinue: () => void }) {
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3, delay: 0.1 }}
                 className="w-[90%] max-w-md rounded-2xl p-8 md:p-10"
-                style={{
-                    background: 'linear-gradient(160deg, rgba(60, 20, 60, 0.8) 0%, rgba(30, 10, 40, 0.9) 100%)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    backdropFilter: 'blur(20px)',
-                }}
+                style={GLASS_CARD_STYLE}
             >
                 <h2 className="text-white text-2xl md:text-3xl font-heading font-bold mb-2">
                     Identification.
@@ -273,11 +274,7 @@ function DurationView({
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.3, delay: 0.1 }}
                 className="w-[90%] max-w-md rounded-2xl p-8 md:p-10"
-                style={{
-                    background: 'linear-gradient(160deg, rgba(60, 20, 60, 0.8) 0%, rgba(30, 10, 40, 0.9) 100%)',
-                    border: '1px solid rgba(255, 255, 255, 0.08)',
-                    backdropFilter: 'blur(20px)',
-                }}
+                style={GLASS_CARD_STYLE}
             >
                 <h2 className="text-white text-2xl md:text-3xl font-heading font-bold mb-2">
                     Duration.
@@ -286,45 +283,27 @@ function DurationView({
                     Select your preferred session length.
                 </p>
 
-                {/* Pricing Grid */}
+                {/* Pricing Grid — top row (3 cols) */}
                 <div className="grid grid-cols-3 gap-3 mb-4">
                     {options.slice(0, 3).map((option) => (
-                        <button
+                        <DurationOptionCard
                             key={option.id}
-                            onClick={() => onSelect(option)}
-                            className={`
-                                rounded-xl py-4 px-3 text-center transition-all duration-200 border cursor-pointer
-                                ${selected?.id === option.id
-                                    ? 'border-soft-purple bg-soft-purple/20 text-white'
-                                    : 'border-white/10 bg-white/5 text-white/70 hover:border-white/25 hover:bg-white/10'
-                                }
-                            `}
-                        >
-                            <div className="text-[11px] tracking-wider font-semibold mb-1 opacity-70">
-                                {option.label}
-                            </div>
-                            <div className="text-base font-bold">{option.price}</div>
-                        </button>
+                            option={option}
+                            isSelected={selected?.id === option.id}
+                            onSelect={onSelect}
+                        />
                     ))}
                 </div>
+
+                {/* Pricing Grid — bottom row (2 cols) */}
                 <div className="grid grid-cols-2 gap-3 mb-8">
                     {options.slice(3).map((option) => (
-                        <button
+                        <DurationOptionCard
                             key={option.id}
-                            onClick={() => onSelect(option)}
-                            className={`
-                                rounded-xl py-4 px-3 text-center transition-all duration-200 border cursor-pointer
-                                ${selected?.id === option.id
-                                    ? 'border-soft-purple bg-soft-purple/20 text-white'
-                                    : 'border-white/10 bg-white/5 text-white/70 hover:border-white/25 hover:bg-white/10'
-                                }
-                            `}
-                        >
-                            <div className="text-[11px] tracking-wider font-semibold mb-1 opacity-70">
-                                {option.label}
-                            </div>
-                            <div className="text-base font-bold">{option.price}</div>
-                        </button>
+                            option={option}
+                            isSelected={selected?.id === option.id}
+                            onSelect={onSelect}
+                        />
                     ))}
                 </div>
 
@@ -394,7 +373,7 @@ function ActiveView({
                 >
                     <Image
                         src="/assets/Sadhguru.jpg"
-                        alt="Sreemukhi"
+                        alt="Sadhguru"
                         fill
                         className="object-cover object-center"
                     />
@@ -431,5 +410,34 @@ function ActiveView({
                 </div>
             </motion.div>
         </motion.div>
+    );
+}
+
+// --- Reusable Duration Option Card ---
+function DurationOptionCard({
+    option,
+    isSelected,
+    onSelect,
+}: {
+    option: DurationOption;
+    isSelected: boolean;
+    onSelect: (option: DurationOption) => void;
+}) {
+    return (
+        <button
+            onClick={() => onSelect(option)}
+            className={`
+                rounded-xl py-4 px-3 text-center transition-all duration-200 border cursor-pointer
+                ${isSelected
+                    ? 'border-soft-purple bg-soft-purple/20 text-white'
+                    : 'border-white/10 bg-white/5 text-white/70 hover:border-white/25 hover:bg-white/10'
+                }
+            `}
+        >
+            <div className="text-[11px] tracking-wider font-semibold mb-1 opacity-70">
+                {option.label}
+            </div>
+            <div className="text-base font-bold">{option.price}</div>
+        </button>
     );
 }
